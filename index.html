@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>US English Fluency Trainer</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-hover: #263349;
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.25);
+            --accent: #10b981;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 40px;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        header {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge {
+            background: var(--primary-glow);
+            color: #60a5fa;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+        }
+
+        /* Category Pills (Idea #10) */
+        .categories {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-btn {
+            background: var(--card);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cat-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 2px 10px var(--primary-glow);
+        }
+
+        /* Instructions Banner */
+        .tip-box {
+            margin: 16px 16px 8px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Cards Container */
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 8px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .phrase-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.15s;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .context-tag {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .phonetic-hint {
+            font-size: 0.78rem;
+            color: var(--warning);
+            font-family: monospace;
+            background: rgba(245, 158, 11, 0.1);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        /* Interactive Words (Idea #6) */
+        .sentence-box {
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.45;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .word-token {
+            display: inline-block;
+            padding: 1px 3px;
+            margin: 0 1px;
+            border-radius: 6px;
+            cursor: pointer;
+            border-bottom: 1.5px dashed rgba(148, 163, 184, 0.45);
+            transition: all 0.15s;
+        }
+
+        .word-token:hover, .word-token.selected {
+            background: rgba(59, 130, 246, 0.25);
+            border-bottom-color: #60a5fa;
+            color: #93c5fd;
+        }
+
+        /* Meaning & Literal Note */
+        .translation {
+            font-size: 0.98rem;
+            color: #e2e8f0;
+            margin-bottom: 6px;
+        }
+
+        .literal-note {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-bottom: 14px;
+        }
+
+        /* Action Buttons */
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 8px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            color: var(--text);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-play {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .btn-slow {
+            border-color: rgba(245, 158, 11, 0.4);
+            color: #fbbf24;
+        }
+
+        .btn-youglish {
+            border-color: rgba(16, 185, 129, 0.4);
+            color: #34d399;
+        }
+
+        /* Word X-Ray Popup Modal (Idea #6) */
+        .xray-drawer {
+            position: fixed;
+            bottom: -100%;
+            left: 0;
+            right: 0;
+            background: #1e293b;
+            border-top: 2px solid var(--primary);
+            border-radius: 20px 20px 0 0;
+            padding: 20px 24px 32px;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+            z-index: 200;
+            transition: bottom 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .xray-drawer.open {
+            bottom: 0;
+        }
+
+        .xray-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .xray-word {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #60a5fa;
+        }
+
+        .close-btn {
+            background: #334155;
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .xray-meaning {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #f8fafc;
+        }
+
+        .xray-detail {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .xray-audio-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 150;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-top">
+        <h1>🇺🇸 US Fluency Lab</h1>
+        <span class="badge">20 Frases Reales</span>
+    </div>
+    <div class="categories" id="categoryBar">
+        <button class="cat-btn active" data-cat="all">Todas (20)</button>
+        <button class="cat-btn" data-cat="smalltalk">Charla Casual</button>
+        <button class="cat-btn" data-cat="friends">Con Amigos</button>
+        <button class="cat-btn" data-cat="work">Trabajo / Estudio</button>
+        <button class="cat-btn" data-cat="daily">Día a Día / Tiendas</button>
+    </div>
+</header>
+
+<div class="tip-box">
+    <span>💡</span>
+    <span><strong>Toca cualquier palabra</strong> subrayada para ver su significado individual y escuchar su pronunciación exacta.</span>
+</div>
+
+<div class="container" id="cardsContainer"></div>
+
+<!-- Overlay & Word X-Ray Drawer -->
+<div class="overlay" id="overlay" onclick="closeXray()"></div>
+<div class="xray-drawer" id="xrayDrawer">
+    <div class="xray-header">
+        <span class="xray-word" id="xrayWord">word</span>
+        <button class="close-btn" onclick="closeXray()">✕</button>
+    </div>
+    <div class="xray-meaning" id="xrayMeaning">Significado</div>
+    <div class="xray-detail" id="xrayDetail">Detalle gramatical o uso en EE. UU.</div>
+    <button class="xray-audio-btn" id="xraySpeakBtn">🔊 Escuchar solo esta palabra</button>
+</div>
+
+<script>
+    // Base de datos de 20 expresiones reales de EE. UU. con desglose palabra por palabra
+    const phrases = [
+        {
+            category: "smalltalk",
+            categoryLabel: "Charla Casual",
+            english: "I'm down for that.",
+            phonetic: "Aim daun for dat",
+            spanish: "Me apunto / Me parece bien / Le entro.",
+            note: "Muy usada en EE. UU. para aceptar un plan sin sonar formal.",
+            words: {
+                "I'm": { m: "Yo estoy", d: "Contracción de 'I am'." },
+                "down": { m: "Dispuesto / Apuntado", d: "En slang de EE. UU., 'to be down' significa estar de acuerdo o con ganas de hacer algo." },
+                "for": { m: "Para / A", d: "Preposición que conecta con el plan propuesto." },
+                "that.": { m: "Eso", d: "Se refiere al plan o idea que acaban de mencionar." }
+            }
+        },
+        {
+            category: "smalltalk",
+            categoryLabel: "Charla Casual",
+            english: "Long story short, we missed the flight.",
+            phonetic: "Long stori short, wi mist da flait",
+            spanish: "Para hacerte el cuento corto, perdimos el vuelo.",
+            note: "Equivale a 'To make a long story short', pero los nativos lo acortan así.",
+            words: {
+                "Long": { m: "Larga", d: "Adjetivo." },
+                "story": { m: "Historia / Cuento", d: "Sustantivo." },
+                "short,": { m: "Corta", d: "Junto con 'long story' significa 'resumiendo'." },
+                "we": { m: "Nosotros", d: "Pronombre personal." },
+                "missed": { m: "Perdimos", d: "Pasado de 'miss'. Para transporte siempre se usa 'miss', nunca 'lose'." },
+                "the": { m: "El", d: "Artículo definido." },
+                "flight.": { m: "Vuelo", d: "Sustantivo. La 'gh' es muda." }
+            }
+        },
+        {
+            category: "work",
+            categoryLabel: "Trabajo / Estudio",
+            english: "Let's call it a day.",
+            phonetic: "Lets col it a dei",
+            spanish: "Dejémoslo por hoy / Terminemos por hoy.",
+            note: "Se usa al acabar la jornada laboral o una sesión larga de estudio.",
+            words: {
+                "Let's": { m: "Vamos a / Hagamos", d: "Contracción de 'Let us', usada para proponer algo al grupo." },
+                "call": { m: "Llamar / Dar por", d: "Aquí funciona como 'declarar' o 'considerar'." },
+                "it": { m: "Esto / La jornada", d: "Se refiere al trabajo que están haciendo." },
+                "a": { m: "Un", d: "Artículo indefinido." },
+                "day.": { m: "Día", d: "Literalmente: 'llamémoslo un día (completado)'." }
+            }
+        },
+        {
+            category: "friends",
+            categoryLabel: "Con Amigos",
+            english: "You nailed it!",
+            phonetic: "Yu neild it",
+            spanish: "¡La clavaste! / ¡Lo hiciste perfecto!",
+            note: "Elogio muy común cuando alguien acierta o hace algo muy bien.",
+            words: {
+                "You": { m: "Tú", d: "Pronombre." },
+                "nailed": { m: "Clavaste / Acertaste", d: "Pasado de 'nail' (clavar un clavo). Metáfora de dar justo en el blanco." },
+                "it!": { m: "Lo / Eso", d: "Se refiere a la acción o examen." }
+            }
+        },
+        {
+            category: "daily",
+            categoryLabel: "Día a Día / Tiendas",
+            english: "Can I get a coffee to go?",
+            phonetic: "Canai guer-a cofi tu gou?",
+            spanish: "¿Me da un café para llevar?",
+            note: "En EE. UU. se pide con 'Can I get...' en lugar de 'I want...'.",
+            words: {
+                "Can": { m: "Puedo", d: "Verbo modal para pedir con cortesía." },
+                "I": { m: "Yo", d: "Pronombre." },
+                "get": { m: "Obtener / Pedir", d: "En restaurantes de EE. UU. significa 'me puede traer/dar'." },
+                "a": { m: "Un", d: "Artículo." },
+                "coffee": { m: "Café", d: "Sustantivo." },
+                "to": { m: "Para", d: "Preposición." },
+                "go?": { m: "Llevar", d: "'To go' = para llevar. Si es para tomar ahí dicen 'For here'." }
+            }
+        },
+        {
+            category: "smalltalk",
+            categoryLabel: "Charla Casual",
+            english: "It slipped my mind.",
+            phonetic: "It slipt mai maind",
+            spanish: "Se me pasó por completo / Se me olvidó.",
+            note: "Suena mucho más natural que decir 'I forgot'.",
+            words: {
+                "It": { m: "Eso", d: "Lo que olvidaste." },
+                "slipped": { m: "Se resbaló / Se escapó", d: "Pasado de 'slip' (resbalar)." },
+                "my": { m: "Mi", d: "Posesivo." },
+                "mind.": { m: "Mente", d: "Literalmente: 'se resbaló de mi mente'." }
+            }
+        },
+        {
+            category: "friends",
+            categoryLabel: "Con Amigos",
+            english: "No worries, take your time.",
+            phonetic: "Nou woris, teik yor taim",
+            spanish: "No te preocupes, tómate tu tiempo.",
+            note: "'No worries' es la respuesta estándar en EE. UU. cuando alguien se disculpa.",
+            words: {
+                "No": { m: "Sin / Ninguna", d: "Negación." },
+                "worries,": { m: "Preocupaciones", d: "Plural de 'worry'. Equivale a 'no pasa nada'." },
+                "take": { m: "Toma", d: "Verbo imperativo." },
+                "your": { m: "Tu", d: "Posesivo." },
+                "time.": { m: "Tiempo", d: "Expresión fija para quitarle prisa a alguien." }
+            }
+        },
+        {
+            category: "work",
+            categoryLabel: "Trabajo / Estudio",
+            english: "I'm swamped with work right now.",
+            phonetic: "Aim swampt wit work rait nau",
+            spanish: "Estoy tapado de trabajo ahora mismo.",
+            note: "Mucho más expresivo que 'I'm very busy'.",
+            words: {
+                "I'm": { m: "Estoy", d: "Contracción de 'I am'." },
+                "swamped": { m: "Inundado / Saturado", d: "Viene de 'swamp' (pantano). Significa estar abrumado de tareas." },
+                "with": { m: "Con / De", d: "Preposición." },
+                "work": { m: "Trabajo", d: "Sustantivo incontable." },
+                "right": { m: "Justo", d: "Intensificador." },
+                "now.": { m: "Ahora", d: "'Right now' = en este preciso instante." }
+            }
+        },
+        {
+            category: "smalltalk",
+            categoryLabel: "Charla Casual",
+            english: "That makes sense.",
+            phonetic: "Dat meiks sens",
+            spanish: "Tiene sentido / Ya entiendo.",
+            note: "La frase comodín favorita de los estadounidenses durante una explicación.",
+            words: {
+                "That": { m: "Eso", d: "Lo que acabas de explicar." },
+                "makes": { m: "Hace / Tiene", d: "En inglés el sentido se 'hace' (make), no se 'tiene' (have)." },
+                "sense.": { m: "Sentido", d: "Sustantivo." }
+            }
+        },
+        {
+            category: "friends",
+            categoryLabel: "Con Amigos",
+            english: "Let's catch up soon!",
+            phonetic: "Lets cach ap sun",
+            spanish: "¡Pongámonos al día pronto!",
+            note: "Se dice al despedirse de un amigo al que hace tiempo no ves.",
+            words: {
+                "Let's": { m: "Vamos a", d: "Propuesta." },
+                "catch": { m: "Atrapar / Alcanzar", d: "Parte del phrasal verb." },
+                "up": { m: "Arriba", d: "'Catch up' junto significa ponerse al día con noticias personales." },
+                "soon!": { m: "Pronto", d: "Adverbio de tiempo." }
+            }
+        },
+        {
+            category: "daily",
+            categoryLabel: "Día a Día / Tiendas",
+            english: "I'm just browsing, thanks.",
+            phonetic: "Aim yast brausing, zenks",
+            spanish: "Solo estoy mirando, gracias.",
+            note: "Imprescindible cuando un vendedor en una tienda te pregunta si necesitas ayuda.",
+            words: {
+                "I'm": { m: "Estoy", d: "Contracción." },
+                "just": { m: "Solo / Simplemente", d: "Suaviza la frase." },
+                "browsing,": { m: "Echando un vistazo", d: "Mirar sin intención inmediata de comprar (también se usa para navegar en internet)." },
+                "thanks.": { m: "Gracias", d: "Cortesía." }
+            }
+        },
+        {
+            category: "work",
+            categoryLabel: "Trabajo / Estudio",
+            english: "I'll keep you posted.",
+            phonetic: "Ail kip yu pousted",
+            spanish: "Te mantendré informado / Te aviso cualquier novedad.",
+            note: "Muy común tanto por mensaje de texto como en el trabajo.",
+            words: {
+                "I'll": { m: "Yo (futuro)", d: "Contracción de 'I will'." },
+                "keep": { m: "Mantendré", d: "Verbo mantener." },
+                "you": { m: "A ti", d: "Pronombre objeto." },
+                "posted.": { m: "Informado / Al tanto", d: "Viene de publicar avisos en un tablón ('post')." }
+            }
+        },
+        {
+            category: "friends",
+            categoryLabel: "Con Amigos",
+            english: "I'm running a little late.",
+            phonetic: "Aim raning a lirol leit",
+            spanish: "Voy un poco tarde / Se me hizo un poco tarde.",
+            note: "En EE. UU. se usa 'run late' en vez de 'be late' cuando vas en camino.",
+            words: {
+                "I'm": { m: "Estoy / Voy", d: "Contracción." },
+                "running": { m: "Yendo / Corriendo", d: "Aquí indica estar en tránsito o desarrollo." },
+                "a": { m: "Un", d: "Artículo." },
+                "little": { m: "Poco", d: "En EE. UU. la 'tt' suena como una 'r' suave (lirol)." },
+                "late.": { m: "Tarde", d: "Adverbio." }
+            }
+        },
+        {
+            category: "smalltalk",
+            categoryLabel: "Charla Casual",
+            english: "It's up to you.",
+            phonetic: "Its ap tu yu",
+            spanish: "Depende de ti / Como tú prefieras.",
+            note: "Se usa cuando dejas que la otra persona tome la decisión.",
+            words: {
+                "It's": { m: "Eso está", d: "Contracción de 'It is'." },
+                "up": { m: "Arriba / En manos de", d: "Parte de la expresión 'be up to someone'." },
+                "to": { m: "A / De", d: "Preposición." },
+                "you.": { m: "Ti", d: "Puedes cambiarlo por 'him', 'her', 'us', 'them'." }
+            }
+        },
+        {
+            category: "friends",
+            categoryLabel: "Con Amigos",
+            english: "Hang in there!",
+            phonetic: "Jeng in der",
+            spanish: "¡Ánimo! / ¡Aguanta un poco más!",
+            note: "Frase de apoyo cuando un amigo pasa por una semana difícil o estresante.",
+            words: {
+                "Hang": { m: "Cuélgate / Agárrate", d: "Verbo colgar." },
+                "in": { m: "En", d: "Preposición." },
+                "there!": { m: "Ahí", d: "Metáfora de mantenerse agarrado y no rendirse." }
+            }
+        },
+        {
+            category: "daily",
+            categoryLabel: "Día a Día / Tiendas",
+            english: "Do you happen to know the Wi-Fi password?",
+            phonetic: "Du yu japen tu nou da wai-fai pasword?",
+            spanish: "¿De casualidad sabes la contraseña del Wi-Fi?",
+            note: "'Do you happen to...' hace que cualquier pregunta a un extraño suene súper educada.",
+            words: {
+                "Do": { m: "(Auxiliar)", d: "Auxiliar de pregunta en presente." },
+                "you": { m: "Tú", d: "Pronombre." },
+                "happen": { m: "Casualmente", d: "'Happen to' añade el matiz de 'por casualidad'." },
+                "to": { m: "(Conector)", d: "Conecta con el verbo principal." },
+                "know": { m: "Sabes", d: "La 'k' es muda." },
+                "the": { m: "La", d: "Artículo." },
+                "Wi-Fi": { m: "Wi-Fi", d: "Pronunciado 'wai-fai' en inglés." },
+                "password?": { m: "Contraseña", d: "Sustantivo." }
+            }
+        },
+        {
+            category: "work",
+            categoryLabel: "Trabajo / Estudio",
+            english: "Let's figure it out.",
+            phonetic: "Lets figuer-ir-aut",
+            spanish: "Resolvámoslo / Averigüemos cómo hacerlo.",
+            note: "'Figure out' es uno de los phrasal verbs más usados en todo Estados Unidos.",
+            words: {
+                "Let's": { m: "Vamos a", d: "Propuesta." },
+                "figure": { m: "Calcular / Descifrar", d: "Parte del phrasal verb." },
+                "it": { m: "Lo / El problema", d: "Va en medio del phrasal verb." },
+                "out.": { m: "Fuera", d: "'Figure out' = entender o solucionar algo." }
+            }
+        },
+        {
+            category: "smalltalk",
+            categoryLabel: "Charla Casual",
+            english: "Better late than never.",
+            phonetic: "Berer leit dan never",
+            spanish: "Más vale tarde que nunca.",
+            note: "Fíjate en la pronunciación estadounidense de 'Better' como 'Berer'.",
+            words: {
+                "Better": { m: "Mejor", d: "Comparativo de 'good'." },
+                "late": { m: "Tarde", d: "Adverbio." },
+                "than": { m: "Que", d: "Se usa para comparaciones (con 'a', no confundir con 'then')." },
+                "never.": { m: "Nunca", d: "Adverbio de frecuencia." }
+            }
+        },
+        {
+            category: "friends",
+            categoryLabel: "Con Amigos",
+            english: "I'm exhausted, I'm gonna hit the sack.",
+            phonetic: "Aim eg-zosted, aim gona jit da sak",
+            spanish: "Estoy agotado, me voy a dormir.",
+            note: "'Hit the sack' (o 'hit the hay') es la forma coloquial estadounidense de decir 'ir a la cama'.",
+            words: {
+                "I'm": { m: "Estoy", d: "Contracción." },
+                "exhausted,": { m: "Agotado / Exhausto", d: "La 'h' es muda." },
+                "gonna": { m: "Voy a", d: "Reducción hablada de 'going to'." },
+                "hit": { m: "Golpear / Ir a", d: "En slang significa llegar a un lugar." },
+                "the": { m: "El", d: "Artículo." },
+                "sack.": { m: "Saco / Cama", d: "Antiguamente los colchones eran sacos rellenos de paja." }
+            }
+        },
+        {
+            category: "daily",
+            categoryLabel: "Día a Día / Tiendas",
+            english: "Keep the change.",
+            phonetic: "Kip da cheinch",
+            spanish: "Quédate con el cambio / Así está bien.",
+            note: "Útil en taxis, cafeterías o propinas rápidas.",
+            words: {
+                "Keep": { m: "Guarda / Quédate con", d: "Verbo imperativo." },
+                "the": { m: "El", d: "Artículo." },
+                "change.": { m: "Cambio / Vuelto", d: "Sustantivo." }
+            }
+        }
+    ];
+
+    const container = document.getElementById('cardsContainer');
+    const categoryBar = document.getElementById('categoryBar');
+    let currentCategory = 'all';
+
+    // Función de Voz Nativa (Web Speech API - US English)
+    function speakText(text, rate = 1.0) {
+        window.speechSynthesis.cancel(); // Detiene cualquier audio anterior
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = rate;
+
+        // Intentar seleccionar una voz estadounidense natural
+        const voices = window.speechSynthesis.getVoices();
+        const usVoice = voices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Aria') || v.name.includes('Samantha') || v.name.includes('Natural')))
+                     || voices.find(v => v.lang === 'en-US');
+        if (usVoice) utterance.voice = usVoice;
+
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // Cargar voces en navegadores que las cargan de forma asíncrona
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+
+    // Abrir Rayos X de una palabra (Idea #6)
+    function openXray(wordKey, phraseIndex) {
+        const phrase = phrases[phraseIndex];
+        const wordData = phrase.words[wordKey];
+        const cleanWord = wordKey.replace(/[.,!?]/g, '');
+
+        document.getElementById('xrayWord').textContent = cleanWord;
+        document.getElementById('xrayMeaning').textContent = wordData ? wordData.m : "Palabra en contexto";
+        document.getElementById('xrayDetail').textContent = wordData ? wordData.d : "Toca escuchar para oír su pronunciación estadounidense.";
+        
+        const speakBtn = document.getElementById('xraySpeakBtn');
+        speakBtn.onclick = () => speakText(cleanWord, 0.9);
+
+        document.getElementById('overlay').classList.add('active');
+        document.getElementById('xrayDrawer').classList.add('open');
+        
+        // Reproducir automáticamente la palabra al tocarla
+        speakText(cleanWord, 0.9);
+    }
+
+    function closeXray() {
+        document.getElementById('overlay').classList.remove('active');
+        document.getElementById('xrayDrawer').classList.remove('open');
+    }
+
+    // Renderizar tarjetas
+    function renderCards() {
+        container.innerHTML = '';
+        phrases.forEach((item, index) => {
+            if (currentCategory !== 'all' && item.category !== currentCategory) return;
+
+            const card = document.createElement('div');
+            card.className = 'phrase-card';
+
+            // Convertir cada palabra en un botón interactivo
+            const wordsArray = item.english.split(' ');
+            const interactiveSentence = wordsArray.map(word => {
+                return `<span class="word-token" onclick="openXray('${word.replace(/'/g, "\'")}', ${index})">${word}</span>`;
+            }).join(' ');
+
+            // URL directa a YouGlish con filtro de Estados Unidos (Idea #8)
+            const cleanQuery = encodeURIComponent(item.english.replace(/[.,!?]/g, ''));
+            const youglishUrl = `https://youglish.com/pronounce/${cleanQuery}/english/us`;
+
+            card.innerHTML = `
+                <div class="card-header">
+                    <span class="context-tag">${item.categoryLabel}</span>
+                    <span class="phonetic-hint">🗣️ ${item.phonetic}</span>
+                </div>
+                <div class="sentence-box">${interactiveSentence}</div>
+                <div class="translation">🇪🇸 ${item.spanish}</div>
+                <div class="literal-note">💡 ${item.note}</div>
+                <div class="controls">
+                    <button class="btn btn-play" onclick="speakText('${item.english.replace(/'/g, "\'")}', 1.0)">
+                        🔊 Normal
+                    </button>
+                    <button class="btn btn-slow" onclick="speakText('${item.english.replace(/'/g, "\'")}', 0.65)">
+                        🐢 Lento
+                    </button>
+                    <a class="btn btn-youglish" href="${youglishUrl}" target="_blank" rel="noopener">
+                        🎬 YouGlish
+                    </a>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // Filtros por categoría (Idea #10)
+    categoryBar.addEventListener('click', (e) => {
+        if (!e.target.classList.contains('cat-btn')) return;
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        currentCategory = e.target.dataset.cat;
+        renderCards();
+    });
+
+    // Inicializar
+    renderCards();
+</script>
+</body>
+</html>
