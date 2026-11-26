@@ -8,7 +8,6 @@
         :root {
             --bg: #0f172a;
             --card: #1e293b;
-            --card-hover: #263349;
             --primary: #3b82f6;
             --primary-glow: rgba(59, 130, 246, 0.25);
             --accent: #10b981;
@@ -69,7 +68,7 @@
             border: 1px solid rgba(96, 165, 250, 0.3);
         }
 
-        /* Category Pills (Idea #10) */
+        /* Category Pills */
         .categories {
             display: flex;
             gap: 8px;
@@ -132,7 +131,6 @@
             border-radius: 16px;
             padding: 18px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-            transition: transform 0.15s;
         }
 
         .card-header {
@@ -159,7 +157,7 @@
             border-radius: 6px;
         }
 
-        /* Interactive Words (Idea #6) */
+        /* Interactive Words */
         .sentence-box {
             font-size: 1.35rem;
             font-weight: 700;
@@ -242,7 +240,7 @@
             color: #34d399;
         }
 
-        /* Word X-Ray Popup Modal (Idea #6) */
+        /* Word X-Ray Popup Modal */
         .xray-drawer {
             position: fixed;
             bottom: -100%;
@@ -312,10 +310,58 @@
             cursor: pointer;
         }
 
+        /* YouGlish Embedded Modal */
+        .yg-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            width: 94%;
+            max-width: 600px;
+            background: #1e293b;
+            border: 1px solid var(--accent);
+            border-radius: 18px;
+            padding: 16px;
+            z-index: 250;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+            display: none;
+            opacity: 0;
+            transition: all 0.2s ease;
+        }
+
+        .yg-modal.open {
+            display: block;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .yg-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .yg-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #34d399;
+        }
+
+        .yg-body {
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            min-height: 280px;
+        }
+
         .overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(3px);
             z-index: 150;
             display: none;
         }
@@ -343,25 +389,40 @@
 
 <div class="tip-box">
     <span>💡</span>
-    <span><strong>Toca cualquier palabra</strong> subrayada para ver su significado individual y escuchar su pronunciación exacta.</span>
+    <span><strong>Toca cualquier palabra</strong> subrayada para ver su significado o toca <strong>🎬 YouGlish</strong> para ver videos reales aquí mismo.</span>
 </div>
 
 <div class="container" id="cardsContainer"></div>
 
-<!-- Overlay & Word X-Ray Drawer -->
-<div class="overlay" id="overlay" onclick="closeXray()"></div>
+<!-- Overlay -->
+<div class="overlay" id="overlay" onclick="closeAllModals()"></div>
+
+<!-- Word X-Ray Drawer -->
 <div class="xray-drawer" id="xrayDrawer">
     <div class="xray-header">
         <span class="xray-word" id="xrayWord">word</span>
-        <button class="close-btn" onclick="closeXray()">✕</button>
+        <button class="close-btn" onclick="closeAllModals()">✕</button>
     </div>
     <div class="xray-meaning" id="xrayMeaning">Significado</div>
     <div class="xray-detail" id="xrayDetail">Detalle gramatical o uso en EE. UU.</div>
     <button class="xray-audio-btn" id="xraySpeakBtn">🔊 Escuchar solo esta palabra</button>
 </div>
 
+<!-- YouGlish Embedded Video Modal -->
+<div class="yg-modal" id="ygModal">
+    <div class="yg-header">
+        <span class="yg-title" id="ygTitle">🎬 Escena Real (EE. UU.)</span>
+        <button class="close-btn" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="yg-body">
+        <div id="yg-widget-container"></div>
+    </div>
+</div>
+
+<!-- Script oficial del Widget de YouGlish -->
+<script async src="https://youglish.com/public/emb/widget.js" charset="utf-8"></script>
+
 <script>
-    // Base de datos de 20 expresiones reales de EE. UU. con desglose palabra por palabra
     const phrases = [
         {
             category: "smalltalk",
@@ -521,7 +582,7 @@
             words: {
                 "I'm": { m: "Estoy", d: "Contracción." },
                 "just": { m: "Solo / Simplemente", d: "Suaviza la frase." },
-                "browsing,": { m: "Echando un vistazo", d: "Mirar sin intención inmediata de comprar (también se usa para navegar en internet)." },
+                "browsing,": { m: "Echando un vistazo", d: "Mirar sin intención inmediata de comprar." },
                 "thanks.": { m: "Gracias", d: "Cortesía." }
             }
         },
@@ -623,7 +684,7 @@
             words: {
                 "Better": { m: "Mejor", d: "Comparativo de 'good'." },
                 "late": { m: "Tarde", d: "Adverbio." },
-                "than": { m: "Que", d: "Se usa para comparaciones (con 'a', no confundir con 'then')." },
+                "than": { m: "Que", d: "Se usa para comparaciones." },
                 "never.": { m: "Nunca", d: "Adverbio de frecuencia." }
             }
         },
@@ -633,7 +694,7 @@
             english: "I'm exhausted, I'm gonna hit the sack.",
             phonetic: "Aim eg-zosted, aim gona jit da sak",
             spanish: "Estoy agotado, me voy a dormir.",
-            note: "'Hit the sack' (o 'hit the hay') es la forma coloquial estadounidense de decir 'ir a la cama'.",
+            note: "'Hit the sack' es la forma coloquial estadounidense de decir 'ir a la cama'.",
             words: {
                 "I'm": { m: "Estoy", d: "Contracción." },
                 "exhausted,": { m: "Agotado / Exhausto", d: "La 'h' es muda." },
@@ -661,15 +722,44 @@
     const container = document.getElementById('cardsContainer');
     const categoryBar = document.getElementById('categoryBar');
     let currentCategory = 'all';
+    let ygWidget = null;
 
-    // Función de Voz Nativa (Web Speech API - US English)
+    // Inicializar API oficial de YouGlish cuando cargue el script
+    function onYouglishAPIReady() {
+        ygWidget = new YG.Widget("yg-widget-container", {
+            width: 540,
+            components: 9, // Muestra video + subtítulos + botones de repetir/siguiente
+            autoStart: 1,
+            events: {
+                'onError': function(e) { console.log("Error YouGlish:", e); }
+            }
+        });
+    }
+
+    // Abrir modal con el video de YouGlish incrustado
+    function openYouglishModal(sentence) {
+        window.speechSynthesis.cancel();
+        const cleanPhrase = sentence.replace(/[.,!?]/g, '');
+        document.getElementById('ygTitle').textContent = `🎬 "${cleanPhrase}"`;
+        
+        document.getElementById('overlay').classList.add('active');
+        document.getElementById('ygModal').classList.add('open');
+
+        if (ygWidget) {
+            ygWidget.fetch(cleanPhrase, "english", "us");
+        } else {
+            document.getElementById('yg-widget-container').innerHTML = 
+                `<p style="color:#0f172a; padding:20px; text-align:center;">Cargando reproductor... Asegúrate de tener conexión a internet.</p>`;
+        }
+    }
+
+    // Voz Nativa (Web Speech API - US English)
     function speakText(text, rate = 1.0) {
-        window.speechSynthesis.cancel(); // Detiene cualquier audio anterior
+        window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = 'en-US';
         utterance.rate = rate;
 
-        // Intentar seleccionar una voz estadounidense natural
         const voices = window.speechSynthesis.getVoices();
         const usVoice = voices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Aria') || v.name.includes('Samantha') || v.name.includes('Natural')))
                      || voices.find(v => v.lang === 'en-US');
@@ -678,10 +768,9 @@
         window.speechSynthesis.speak(utterance);
     }
 
-    // Cargar voces en navegadores que las cargan de forma asíncrona
     window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 
-    // Abrir Rayos X de una palabra (Idea #6)
+    // Abrir Rayos X de una palabra
     function openXray(wordKey, phraseIndex) {
         const phrase = phrases[phraseIndex];
         const wordData = phrase.words[wordKey];
@@ -697,13 +786,16 @@
         document.getElementById('overlay').classList.add('active');
         document.getElementById('xrayDrawer').classList.add('open');
         
-        // Reproducir automáticamente la palabra al tocarla
         speakText(cleanWord, 0.9);
     }
 
-    function closeXray() {
+    function closeAllModals() {
         document.getElementById('overlay').classList.remove('active');
         document.getElementById('xrayDrawer').classList.remove('open');
+        document.getElementById('ygModal').classList.remove('open');
+        if (ygWidget) {
+            try { ygWidget.pause(); } catch(e) {}
+        }
     }
 
     // Renderizar tarjetas
@@ -715,15 +807,10 @@
             const card = document.createElement('div');
             card.className = 'phrase-card';
 
-            // Convertir cada palabra en un botón interactivo
             const wordsArray = item.english.split(' ');
             const interactiveSentence = wordsArray.map(word => {
-                return `<span class="word-token" onclick="openXray('${word.replace(/'/g, "\'")}', ${index})">${word}</span>`;
+                return `<span class="word-token" onclick="openXray('${word.replace(/'/g, "\\'")}', ${index})">${word}</span>`;
             }).join(' ');
-
-            // URL directa a YouGlish con filtro de Estados Unidos (Idea #8)
-            const cleanQuery = encodeURIComponent(item.english.replace(/[.,!?]/g, ''));
-            const youglishUrl = `https://youglish.com/pronounce/${cleanQuery}/english/us`;
 
             card.innerHTML = `
                 <div class="card-header">
@@ -734,22 +821,21 @@
                 <div class="translation">🇪🇸 ${item.spanish}</div>
                 <div class="literal-note">💡 ${item.note}</div>
                 <div class="controls">
-                    <button class="btn btn-play" onclick="speakText('${item.english.replace(/'/g, "\'")}', 1.0)">
+                    <button class="btn btn-play" onclick="speakText('${item.english.replace(/'/g, "\\'")}', 1.0)">
                         🔊 Normal
                     </button>
-                    <button class="btn btn-slow" onclick="speakText('${item.english.replace(/'/g, "\'")}', 0.65)">
+                    <button class="btn btn-slow" onclick="speakText('${item.english.replace(/'/g, "\\'")}', 0.65)">
                         🐢 Lento
                     </button>
-                    <a class="btn btn-youglish" href="${youglishUrl}" target="_blank" rel="noopener">
+                    <button class="btn btn-youglish" onclick="openYouglishModal('${item.english.replace(/'/g, "\\'")}')">
                         🎬 YouGlish
-                    </a>
+                    </button>
                 </div>
             `;
             container.appendChild(card);
         });
     }
 
-    // Filtros por categoría (Idea #10)
     categoryBar.addEventListener('click', (e) => {
         if (!e.target.classList.contains('cat-btn')) return;
         document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
@@ -758,7 +844,6 @@
         renderCards();
     });
 
-    // Inicializar
     renderCards();
 </script>
 </body>
